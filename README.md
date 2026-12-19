@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# licethub
 
-## Getting Started
+College ecosystem: subject-wise materials, announcements and chat. Next.js + Supabase.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Create a Supabase project (or reuse one).
+2. Open the Supabase SQL Editor and run `supabase/schema.sql` once.
+3. In Supabase -> Authentication -> Providers -> Google: enable Google and paste your Google OAuth client ID and secret. In Google Cloud Console add the callback URL shown by Supabase
+   (`https://<project-ref>.supabase.co/auth/v1/callback`) and add your site URL (for local dev: `http://localhost:3000`) to Supabase -> Authentication -> URL Configuration -> Redirect URLs as `http://localhost:3000/auth/callback`.
+4. Copy `.env.example` to `.env.local` and fill the values from Supabase Project Settings -> API.
+5. `npm install` then `npm run dev`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## First admin
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Sign in with `akflamen@gmail.com`. A database trigger makes that account an admin and verified
+automatically. You still pick branch and batch on the first screen.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Notes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Files go to Supabase Storage bucket `materials` (private, 20 MB max, PDF only). Downloads use
+  short-lived signed links from `/api/materials/:id/download`.
+- Uploads are auto-approved when the rule check passes (real PDF, size, title, duplicate hash).
+  If `NVIDIA_API_KEY` is set (free key from https://build.nvidia.com/settings), the text of the
+  PDF goes to the NVIDIA NIM model `nvidia/nemotron-3.5-lightning-30b-a3b`. Scanned PDFs with no
+  readable text, and anything that looks off, go to the admin panel with the reason.
+- Username change is limited to once in 30 days by a database trigger.
+- Free tier: 1 GB storage, 5 GB egress. The admin Storage tab shows usage.
