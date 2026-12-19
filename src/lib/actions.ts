@@ -182,6 +182,7 @@ export async function addSubject(input: { code: string; name: string }): Promise
   const { error } = await supabase.from("subjects").insert({ code, name, slug: code.toLowerCase() });
   if (error) return { error: error.code === "23505" ? "That subject code already exists." : error.message };
   revalidatePath("/materials");
+  revalidatePath("/home");
   revalidatePath("/admin/subjects");
   return { ok: true };
 }

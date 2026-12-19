@@ -23,8 +23,12 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Refresh the session if it is expired.
-  await supabase.auth.getUser();
+  // Only ask Supabase when an auth cookie exists. This saves a network call on
+  // public pages such as /login.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+  if (hasAuthCookie) await supabase.auth.getUser();
   return response;
 }
 

@@ -11,6 +11,9 @@ export default async function AdminSubjectsPage() {
 
   return (
     <div className="space-y-4">
+      <p className="rounded-xl border bg-panel px-4 py-3 text-sm text-muted">
+        Each subject you add here becomes a folder on the Materials page.
+      </p>
       <AddSubjectForm />
       <div>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">

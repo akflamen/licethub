@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getSupabase } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
@@ -5,7 +6,8 @@ import type { User } from "@supabase/supabase-js";
 
 export type Session = { user: User; profile: Profile };
 
-export async function getSession(): Promise<Session | null> {
+// Cached per request so layout and page share one auth + profile lookup.
+export const getSession = cache(async (): Promise<Session | null> => {
   const supabase = await getSupabase();
   const {
     data: { user },
@@ -18,7 +20,7 @@ export async function getSession(): Promise<Session | null> {
     .maybeSingle();
   if (!profile) return null;
   return { user, profile: profile as Profile };
-}
+});
 
 export async function requireUser(): Promise<Session> {
   const session = await getSession();
