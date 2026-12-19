@@ -13,7 +13,7 @@ export default async function LoginPage() {
         <div className="mb-6 flex items-center gap-2 text-xl font-bold tracking-tight">
           <Logo size={36} />
           <span className="text-2xl tracking-tight">
-            lice<span className="text-accent">hub</span>
+            licet<span className="text-accent">hub</span>
           </span>
         </div>
         <h1 className="text-lg font-semibold">Sign in to licethub</h1>

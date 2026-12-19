@@ -14,7 +14,7 @@ export default async function OnboardingPage() {
         <div className="mb-5 flex items-center gap-2 text-lg font-bold tracking-tight">
           <Logo size={30} />
           <span className="tracking-tight">
-            lice<span className="text-accent">hub</span>
+            licet<span className="text-accent">hub</span>
           </span>
         </div>
         <h1 className="text-xl font-semibold">Set up your profile</h1>

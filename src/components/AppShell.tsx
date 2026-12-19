@@ -94,7 +94,7 @@ export default function AppShell({
         <Link href="/home" className="flex items-center gap-2 px-5 py-5 text-lg font-bold tracking-tight">
           <Logo size={30} />
           <span className="tracking-tight">
-            lice<span className="text-accent">hub</span>
+            licet<span className="text-accent">hub</span>
           </span>
         </Link>
         <nav className="flex flex-1 flex-col gap-1 px-3">
@@ -145,7 +145,7 @@ export default function AppShell({
           <Link href="/home" className="flex items-center gap-2 text-base font-bold tracking-tight">
             <Logo size={26} />
             <span className="tracking-tight">
-              lice<span className="text-accent">hub</span>
+              licet<span className="text-accent">hub</span>
             </span>
           </Link>
           <Link href="/profile" aria-label="Profile">
