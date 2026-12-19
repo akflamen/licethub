@@ -8,14 +8,17 @@ import { BATCHES, BRANCHES } from "@/lib/constants";
 const input =
   "w-full rounded-lg border bg-panel2 px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25";
 
+const WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_CHANGES = 3;
+
 export default function ProfileForms({
   username,
-  usernameChangedAt,
+  usernameChanges,
   branch,
   batch,
 }: {
   username: string;
-  usernameChangedAt: string | null;
+  usernameChanges: string[];
   branch: string;
   batch: string;
 }) {
@@ -29,10 +32,15 @@ export default function ProfileForms({
   const [detailMsg, setDetailMsg] = useState<{ ok?: boolean; text: string } | null>(null);
   const [detailBusy, setDetailBusy] = useState(false);
 
-  const nextChange = usernameChangedAt
-    ? new Date(new Date(usernameChangedAt).getTime() + 30 * 24 * 60 * 60 * 1000)
-    : null;
-  const canChange = !nextChange || nextChange.getTime() <= Date.now();
+  const now = Date.now();
+  const recent = usernameChanges
+    .map((s) => new Date(s).getTime())
+    .filter((t) => t > now - WINDOW_MS)
+    .sort((a, b) => a - b);
+  const used = recent.length;
+  const left = Math.max(0, MAX_CHANGES - used);
+  const canChange = left > 0;
+  const nextChange = !canChange && recent.length ? new Date(recent[0] + WINDOW_MS) : null;
 
   async function saveName(e: React.FormEvent) {
     e.preventDefault();
@@ -62,10 +70,10 @@ export default function ProfileForms({
       <div className="rounded-2xl border bg-panel p-6">
         <h2 className="text-sm font-semibold">Username</h2>
         <p className="mt-1 text-xs text-muted">
-          Shown to other students. You can change it once in 30 days.
-          {nextChange && !canChange
-            ? ` Next change is on ${nextChange.toLocaleDateString()}.`
-            : " You can change it now."}
+          Shown to other students. You can change it {MAX_CHANGES} times in 30 days.{" "}
+          {canChange
+            ? `${left} ${left === 1 ? "change" : "changes"} left.`
+            : `Limit reached. Next change is on ${nextChange?.toLocaleDateString()}.`}
         </p>
         <form onSubmit={saveName} className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input

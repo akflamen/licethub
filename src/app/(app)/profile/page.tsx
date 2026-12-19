@@ -14,6 +14,15 @@ export default async function ProfilePage() {
     .eq("user_id", user.id)
     .maybeSingle();
 
+  const windowStart = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const { data: changes } = await supabase
+    .from("username_changes")
+    .select("changed_at")
+    .eq("user_id", user.id)
+    .gt("changed_at", windowStart)
+    .order("changed_at", { ascending: true });
+  const usernameChanges = (changes ?? []).map((c) => c.changed_at as string);
+
   const branchName = BRANCHES.find((b) => b.value === profile.branch)?.label ?? "";
 
   return (
@@ -39,7 +48,7 @@ export default async function ProfilePage() {
 
       <ProfileForms
         username={profile.username}
-        usernameChangedAt={profile.username_changed_at}
+        usernameChanges={usernameChanges}
         branch={profile.branch ?? ""}
         batch={profile.batch ?? ""}
       />

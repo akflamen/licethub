@@ -74,7 +74,14 @@ create table if not exists public.reports (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.username_changes (
+  id bigserial primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  changed_at timestamptz not null default now()
+);
+
 create index if not exists messages_room_created_idx on public.messages (room, created_at);
+create index if not exists username_changes_user_idx on public.username_changes (user_id, changed_at desc);
 create index if not exists materials_subject_idx on public.materials (subject_id, category, status);
 create index if not exists reports_status_idx on public.reports (status);
 
@@ -126,9 +133,16 @@ create trigger on_auth_user_created
 
 create or replace function public.protect_profile() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare admin boolean := public.is_admin();
+declare
+  admin boolean := public.is_admin();
+  claims text := coalesce(current_setting('request.jwt.claims', true), '');
+  jwt_role text := coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '');
+  used int;
+  oldest timestamptz;
 begin
-  if current_user in ('postgres', 'service_role', 'supabase_admin') then
+  -- Direct SQL (no JWT) and service role are trusted. Inside a security definer
+  -- function current_user is the owner, so check the JWT role instead.
+  if claims = '' or jwt_role in ('service_role', 'supabase_admin') then
     return new;
   end if;
 
@@ -156,10 +170,17 @@ begin
     if new.username !~ '^[A-Za-z0-9_.]+$' then
       raise exception 'Username can use only letters, numbers, dot and underscore.';
     end if;
-    if old.username_changed_at is not null and now() - old.username_changed_at < interval '30 days' then
-      raise exception 'You can change your username only once in 30 days.';
+    if old.onboarded then
+      select count(*), min(changed_at) into used, oldest
+      from public.username_changes
+      where user_id = old.id and changed_at > now() - interval '30 days';
+      if used >= 3 then
+        raise exception 'You can change your username only 3 times in 30 days. Next change is on %.',
+          to_char(oldest + interval '30 days', 'DD Mon YYYY');
+      end if;
+      insert into public.username_changes (user_id) values (old.id);
+      new.username_changed_at := now();
     end if;
-    new.username_changed_at := now();
   end if;
 
   return new;
@@ -180,6 +201,7 @@ alter table public.materials enable row level security;
 alter table public.announcements enable row level security;
 alter table public.messages enable row level security;
 alter table public.reports enable row level security;
+alter table public.username_changes enable row level security;
 
 -- profiles
 drop policy if exists "profiles_select" on public.profiles;
@@ -281,6 +303,11 @@ create policy "reports_update_staff" on public.reports for update to authenticat
 drop policy if exists "reports_delete_staff" on public.reports;
 create policy "reports_delete_staff" on public.reports for delete to authenticated
   using (public.is_staff());
+
+-- username_changes: read own rows, writes happen only in the trigger
+drop policy if exists "username_changes_select" on public.username_changes;
+create policy "username_changes_select" on public.username_changes for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
 
 -- ============ STORAGE ============
 
