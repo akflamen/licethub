@@ -43,7 +43,7 @@ export default async function ChatPage() {
           Members ({members.length})
         </summary>
         <div className="max-h-56 overflow-y-auto border-t p-2">
-          <ChatMembers members={members} meId={user.id} />
+          <ChatMembers members={members} meId={user.id} myBranch={profile.branch} />
         </div>
       </details>
 
@@ -69,7 +69,7 @@ export default async function ChatPage() {
             Members ({members.length})
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
-            <ChatMembers members={members} meId={user.id} />
+            <ChatMembers members={members} meId={user.id} myBranch={profile.branch} />
           </div>
         </aside>
       </div>
