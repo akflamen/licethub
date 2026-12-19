@@ -58,7 +58,7 @@ create table if not exists public.announcements (
 
 create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
-  room text not null check (room in ('normal','promotion','achievement')),
+  room text not null default 'normal' check (room in ('normal','promotion','achievement')),
   user_id uuid not null references public.profiles(id) on delete cascade,
   body text not null check (char_length(body) between 1 and 2000),
   created_at timestamptz not null default now()
@@ -263,8 +263,9 @@ create policy "announcements_select" on public.announcements for select to authe
   using (public.is_verified() or public.is_staff());
 
 drop policy if exists "announcements_insert_staff" on public.announcements;
-create policy "announcements_insert_staff" on public.announcements for insert to authenticated
-  with check (author_id = auth.uid() and public.is_staff());
+drop policy if exists "announcements_insert_verified" on public.announcements;
+create policy "announcements_insert_verified" on public.announcements for insert to authenticated
+  with check (author_id = auth.uid() and public.is_verified());
 
 drop policy if exists "announcements_update_staff" on public.announcements;
 create policy "announcements_update_staff" on public.announcements for update to authenticated

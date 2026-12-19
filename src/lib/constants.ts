@@ -1,4 +1,4 @@
-import type { Category, Room } from "./types";
+import type { Category } from "./types";
 
 export const BRANCHES = [
   { value: "CSE", label: "Computer Science and Engineering" },
@@ -15,12 +15,6 @@ export const CATEGORIES: { value: Category; label: string }[] = [
   { value: "notes", label: "Notes" },
   { value: "book", label: "Books" },
   { value: "other", label: "Other" },
-];
-
-export const ROOMS: { value: Room; label: string; hint: string }[] = [
-  { value: "normal", label: "Normal", hint: "General talk" },
-  { value: "promotion", label: "Promotion", hint: "Clubs, events, offers" },
-  { value: "achievement", label: "Achievement", hint: "Wins, ranks, results" },
 ];
 
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB

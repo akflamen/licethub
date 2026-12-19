@@ -94,7 +94,8 @@ export async function createAnnouncement(input: {
   body: string;
   pinned: boolean;
 }): Promise<ActionResult> {
-  const { user } = await requireStaff();
+  const { user, profile } = await requireVerified();
+  const staff = profile.role === "admin" || profile.role === "moderator";
   const title = cleanText(input.title, 120);
   const body = cleanText(input.body, 4000);
   if (title.length < 3) return { error: "Title is too short." };
@@ -102,7 +103,7 @@ export async function createAnnouncement(input: {
   const supabase = await getSupabase();
   const { error } = await supabase
     .from("announcements")
-    .insert({ title, body, pinned: !!input.pinned, author_id: user.id });
+    .insert({ title, body, pinned: staff && !!input.pinned, author_id: user.id });
   if (error) return { error: error.message };
   revalidatePath("/announcements");
   revalidatePath("/home");

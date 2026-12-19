@@ -19,13 +19,11 @@ export default async function AnnouncementsPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-bold tracking-tight">Announcements</h1>
-      <p className="mt-1 text-sm text-muted">News from the admin and moderators.</p>
+      <p className="mt-1 text-sm text-muted">News for everyone. Any student can post here.</p>
 
-      {staff && (
-        <div className="mt-5">
-          <AnnouncementForm />
-        </div>
-      )}
+      <div className="mt-5">
+        <AnnouncementForm canPin={staff} />
+      </div>
 
       <div className="mt-6 space-y-3">
         {announcements.length === 0 && (

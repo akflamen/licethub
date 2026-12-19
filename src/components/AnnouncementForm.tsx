@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createAnnouncement } from "@/lib/actions";
 
-export default function AnnouncementForm() {
+export default function AnnouncementForm({ canPin = false }: { canPin?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -61,10 +61,12 @@ export default function AnnouncementForm() {
         required
         className={`${input} mt-3 resize-y`}
       />
-      <label className="mt-3 flex items-center gap-2 text-sm text-muted">
-        <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
-        Pin to top
-      </label>
+      {canPin && (
+        <label className="mt-3 flex items-center gap-2 text-sm text-muted">
+          <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
+          Pin to top
+        </label>
+      )}
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
       <div className="mt-3 flex gap-2">
         <button
