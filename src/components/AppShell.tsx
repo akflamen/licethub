@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Avatar, BranchTag, RoleTag } from "@/components/Tags";
+import Logo from "@/components/Logo";
 
 type ProfileLite = {
   username: string;
@@ -91,8 +92,10 @@ export default function AppShell({
       {/* Desktop sidebar */}
       <aside className="hidden md:flex md:w-60 md:shrink-0 md:flex-col md:border-r md:bg-panel2">
         <Link href="/home" className="flex items-center gap-2 px-5 py-5 text-lg font-bold tracking-tight">
-          <span className="inline-block h-6 w-6 rounded-lg bg-accent" />
-          licethub
+          <Logo size={30} />
+          <span className="tracking-tight">
+            lice<span className="text-accent">hub</span>
+          </span>
         </Link>
         <nav className="flex flex-1 flex-col gap-1 px-3">
           {NAV.map((item) => (
@@ -140,8 +143,10 @@ export default function AppShell({
         {/* Mobile top bar */}
         <header className="flex items-center justify-between border-b bg-panel2 px-4 py-3 md:hidden">
           <Link href="/home" className="flex items-center gap-2 text-base font-bold tracking-tight">
-            <span className="inline-block h-5 w-5 rounded-md bg-accent" />
-            licethub
+            <Logo size={26} />
+            <span className="tracking-tight">
+              lice<span className="text-accent">hub</span>
+            </span>
           </Link>
           <Link href="/profile" aria-label="Profile">
             <Avatar name={profile.username} size={8} />

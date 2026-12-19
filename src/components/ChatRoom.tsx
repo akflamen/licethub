@@ -110,7 +110,7 @@ export default function ChatRoom({ room, initialMessages, me }: Props) {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-8.5rem)] flex-col md:h-[calc(100dvh-4rem)]">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border bg-panel p-4">
         {messages.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted">No messages yet. Say hi.</p>
@@ -164,7 +164,7 @@ export default function ChatRoom({ room, initialMessages, me }: Props) {
 
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <form onSubmit={send} className="mt-3 flex gap-2">
+      <form onSubmit={send} className="mt-3 flex shrink-0 gap-2">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}

@@ -20,9 +20,9 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
   const messages = ((data ?? []) as Message[]).reverse();
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <h1 className="text-2xl font-bold tracking-tight">Chat</h1>
-      <div className="mt-4 flex gap-2 overflow-x-auto">
+    <div className="mx-auto flex h-[calc(100dvh-9rem)] max-w-4xl flex-col md:h-[calc(100dvh-5.5rem)]">
+      <h1 className="shrink-0 text-2xl font-bold tracking-tight">Chat</h1>
+      <div className="mt-4 flex shrink-0 gap-2 overflow-x-auto">
         {ROOMS.map((r) => (
           <Link
             key={r.value}
@@ -38,7 +38,7 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
           </Link>
         ))}
       </div>
-      <div className="mt-4">
+      <div className="mt-4 flex min-h-0 flex-1 flex-col">
         <ChatRoom
           key={room}
           room={room}

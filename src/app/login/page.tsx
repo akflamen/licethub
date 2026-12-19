@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/guard";
 import GoogleButton from "@/components/GoogleButton";
+import Logo from "@/components/Logo";
 
 export default async function LoginPage() {
   const session = await getSession();
@@ -10,8 +11,10 @@ export default async function LoginPage() {
     <div className="flex min-h-dvh items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-2xl border bg-panel p-8 shadow-sm">
         <div className="mb-6 flex items-center gap-2 text-xl font-bold tracking-tight">
-          <span className="inline-block h-7 w-7 rounded-lg bg-accent" />
-          licethub
+          <Logo size={36} />
+          <span className="text-2xl tracking-tight">
+            lice<span className="text-accent">hub</span>
+          </span>
         </div>
         <h1 className="text-lg font-semibold">Sign in to licethub</h1>
         <p className="mt-1 text-sm text-muted">
