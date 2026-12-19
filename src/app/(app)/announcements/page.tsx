@@ -1,6 +1,6 @@
 import { requireVerified } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase/server";
-import { Avatar, BranchTag, RoleTag } from "@/components/Tags";
+import { Avatar, UserTags } from "@/components/Tags";
 import type { Announcement } from "@/lib/types";
 import AnnouncementForm from "@/components/AnnouncementForm";
 import DeleteAnnouncementButton from "@/components/DeleteAnnouncementButton";
@@ -47,8 +47,7 @@ export default async function AnnouncementsPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
                   <Avatar name={a.author?.username ?? "?"} />
                   <span className="font-medium text-text">{a.author?.username}</span>
-                  <RoleTag role={a.author?.role} />
-                  <BranchTag branch={a.author?.branch} batch={a.author?.batch} />
+                  <UserTags role={a.author?.role} branch={a.author?.branch} batch={a.author?.batch} />
                   <span>·</span>
                   <span>{new Date(a.created_at).toLocaleString()}</span>
                 </div>

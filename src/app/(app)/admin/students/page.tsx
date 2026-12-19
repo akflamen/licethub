@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase/server";
-import { BranchTag, RoleTag } from "@/components/Tags";
+import { UserTags } from "@/components/Tags";
 import { BATCHES, BRANCHES } from "@/lib/constants";
 import StudentRowActions from "@/components/StudentRowActions";
 
@@ -137,8 +137,7 @@ export default async function StudentsPage({
                         You
                       </span>
                     )}
-                    <RoleTag role={r.role} />
-                    <BranchTag branch={r.branch} batch={r.batch} />
+                    <UserTags role={r.role} branch={r.branch} batch={r.batch} />
                     {!r.blocked && r.status === "verified" && (
                       <span className="rounded-full bg-green-500/15 px-2 py-0.5 text-[11px] font-semibold text-green-700 dark:text-green-400">
                         Verified

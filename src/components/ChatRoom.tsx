@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import { Avatar, BranchTag, RoleTag } from "@/components/Tags";
+import { Avatar, UserTags } from "@/components/Tags";
 import { deleteMessage } from "@/lib/actions";
 import ReportButton from "@/components/ReportButton";
 import type { Message, Room } from "@/lib/types";
@@ -122,8 +122,7 @@ export default function ChatRoom({ room, initialMessages, me }: Props) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-sm font-semibold">{m.author?.username ?? "Student"}</span>
-                    <RoleTag role={m.author?.role} />
-                    <BranchTag branch={m.author?.branch} batch={m.author?.batch} />
+                    <UserTags role={m.author?.role} branch={m.author?.branch} batch={m.author?.batch} />
                     <span className="text-[11px] text-muted">
                       {new Date(m.created_at).toLocaleString([], {
                         day: "2-digit",

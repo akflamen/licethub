@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireVerified } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase/server";
-import { Avatar, BranchTag, RoleTag } from "@/components/Tags";
+import { Avatar, UserTags } from "@/components/Tags";
 import type { Announcement, Profile, Subject } from "@/lib/types";
 
 export default async function HomePage() {
@@ -31,8 +31,7 @@ export default async function HomePage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Welcome back, {profile.username}</h1>
         <p className="mt-1 flex items-center gap-2 text-sm text-muted">
-          <RoleTag role={profile.role} />
-          <BranchTag branch={profile.branch} batch={profile.batch} />
+          <UserTags role={profile.role} branch={profile.branch} batch={profile.batch} />
         </p>
       </div>
 
@@ -61,8 +60,7 @@ export default async function HomePage() {
                 <div className="mt-3 flex items-center gap-2 text-xs text-muted">
                   <Avatar name={a.author?.username ?? "?"} />
                   <span className="font-medium text-text">{a.author?.username}</span>
-                  <RoleTag role={a.author?.role} />
-                  <BranchTag branch={a.author?.branch} batch={a.author?.batch} />
+                  <UserTags role={a.author?.role} branch={a.author?.branch} batch={a.author?.batch} />
                 </div>
               </div>
             ))}

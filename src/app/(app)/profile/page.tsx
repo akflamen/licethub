@@ -1,6 +1,6 @@
 import { requireVerified } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase/server";
-import { Avatar, BranchTag, RoleTag } from "@/components/Tags";
+import { Avatar, UserTags } from "@/components/Tags";
 import SignOutButton from "@/components/SignOutButton";
 import ProfileForms from "@/components/ProfileForms";
 import { BATCHES, BRANCHES } from "@/lib/constants";
@@ -24,8 +24,7 @@ export default async function ProfilePage() {
           <div className="min-w-0">
             <h1 className="truncate text-xl font-bold tracking-tight">{profile.username}</h1>
             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              <RoleTag role={profile.role} />
-              <BranchTag branch={profile.branch} batch={profile.batch} />
+              <UserTags role={profile.role} branch={profile.branch} batch={profile.batch} />
               <span className="rounded-full bg-green-500/15 px-2 py-0.5 text-[11px] font-semibold text-green-700 dark:text-green-400">
                 Verified
               </span>

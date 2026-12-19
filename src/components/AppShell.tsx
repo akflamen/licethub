@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Avatar, BranchTag, RoleTag } from "@/components/Tags";
+import { Avatar, UserTags } from "@/components/Tags";
 import Logo from "@/components/Logo";
 
 type ProfileLite = {
@@ -132,8 +132,7 @@ export default function AppShell({
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">{profile.username}</span>
             <span className="mt-0.5 flex items-center gap-1.5">
-              <RoleTag role={profile.role} />
-              <BranchTag branch={profile.branch} batch={profile.batch} />
+              <UserTags role={profile.role} branch={profile.branch} batch={profile.batch} />
             </span>
           </span>
         </Link>

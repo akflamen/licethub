@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireVerified } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase/server";
-import { BranchTag, RoleTag } from "@/components/Tags";
+import { UserTags } from "@/components/Tags";
 import { CATEGORIES } from "@/lib/constants";
 import type { Material, Subject } from "@/lib/types";
 import UploadForm from "@/components/UploadForm";
@@ -86,8 +86,7 @@ export default async function SubjectPage({
                 <p className="truncate font-medium">{m.title}</p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                   <span>{m.uploader?.username}</span>
-                  <RoleTag role={m.uploader?.role} />
-                  <BranchTag branch={m.uploader?.branch} batch={m.uploader?.batch} />
+                  <UserTags role={m.uploader?.role} branch={m.uploader?.branch} batch={m.uploader?.batch} />
                   <span>·</span>
                   <span>{prettySize(m.file_size)}</span>
                   <span>·</span>

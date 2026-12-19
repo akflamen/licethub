@@ -28,6 +28,24 @@ export function BranchTag({ branch, batch }: { branch?: string | null; batch?: s
   );
 }
 
+export function UserTags({
+  role,
+  branch,
+  batch,
+}: {
+  role?: string | null;
+  branch?: string | null;
+  batch?: string | null;
+}) {
+  const isStaff = role === "admin" || role === "moderator";
+  return (
+    <>
+      <RoleTag role={role} />
+      {!isStaff && <BranchTag branch={branch} batch={batch} />}
+    </>
+  );
+}
+
 export function Avatar({ name, size = 8 }: { name: string; size?: 8 | 10 | 16 }) {
   const letter = (name || "?").trim().charAt(0).toUpperCase() || "?";
   const cls =

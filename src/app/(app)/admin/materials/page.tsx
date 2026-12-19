@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase/server";
-import { BranchTag } from "@/components/Tags";
+import { UserTags } from "@/components/Tags";
 import { CATEGORIES } from "@/lib/constants";
 import MaterialReviewButtons from "@/components/MaterialReviewButtons";
 
@@ -13,7 +13,7 @@ type Row = {
   created_at: string;
   file_size: number | null;
   subject: { code: string; name: string } | { code: string; name: string }[] | null;
-  uploader: { username: string; branch: string | null; batch: string | null } | { username: string; branch: string | null; batch: string | null }[] | null;
+  uploader: { username: string; role: string | null; branch: string | null; batch: string | null } | { username: string; role: string | null; branch: string | null; batch: string | null }[] | null;
 };
 
 function one<T>(v: T | T[] | null): T | null {
@@ -27,7 +27,7 @@ export default async function PendingMaterialsPage() {
   const { data } = await supabase
     .from("materials")
     .select(
-      "id, title, category, status, ai_note, created_at, file_size, subject:subjects(code, name), uploader:profiles(username, branch, batch)",
+      "id, title, category, status, ai_note, created_at, file_size, subject:subjects(code, name), uploader:profiles(username, role, branch, batch)",
     )
     .in("status", ["pending", "fishy"])
     .order("created_at", { ascending: true });
@@ -71,7 +71,7 @@ export default async function PendingMaterialsPage() {
                     </p>
                     <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                       <span>{uploader?.username}</span>
-                      <BranchTag branch={uploader?.branch} batch={uploader?.batch} />
+                      <UserTags role={uploader?.role} branch={uploader?.branch} batch={uploader?.batch} />
                       <span>·</span>
                       <span>{new Date(r.created_at).toLocaleString()}</span>
                     </p>
