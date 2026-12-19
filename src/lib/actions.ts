@@ -93,17 +93,20 @@ export async function createAnnouncement(input: {
   title: string;
   body: string;
   pinned: boolean;
+  imagePath?: string | null;
 }): Promise<ActionResult> {
   const { user, profile } = await requireVerified();
   const staff = profile.role === "admin" || profile.role === "moderator";
   const title = cleanText(input.title, 120);
   const body = cleanText(input.body, 4000);
+  const imagePath = input.imagePath ? cleanText(input.imagePath, 300) : null;
   if (title.length < 3) return { error: "Title is too short." };
   if (body.length < 3) return { error: "Body is too short." };
+  if (imagePath && !imagePath.startsWith(`${user.id}/`)) return { error: "Bad image." };
   const supabase = await getSupabase();
   const { error } = await supabase
     .from("announcements")
-    .insert({ title, body, pinned: staff && !!input.pinned, author_id: user.id });
+    .insert({ title, body, pinned: staff && !!input.pinned, author_id: user.id, image_path: imagePath });
   if (error) return { error: error.message };
   revalidatePath("/announcements");
   revalidatePath("/home");
@@ -113,6 +116,12 @@ export async function createAnnouncement(input: {
 export async function deleteAnnouncement(id: string): Promise<ActionResult> {
   await requireStaff();
   const supabase = await getSupabase();
+  const { data: ann } = await supabase
+    .from("announcements")
+    .select("image_path")
+    .eq("id", id)
+    .maybeSingle();
+  if (ann?.image_path) await supabase.storage.from("images").remove([ann.image_path]);
   const { error } = await supabase.from("announcements").delete().eq("id", id);
   if (error) return { error: error.message };
   revalidatePath("/announcements");
@@ -125,6 +134,12 @@ export async function deleteAnnouncement(id: string): Promise<ActionResult> {
 export async function deleteMessage(id: string): Promise<ActionResult> {
   await requireStaff();
   const supabase = await getSupabase();
+  const { data: msg } = await supabase
+    .from("messages")
+    .select("image_path")
+    .eq("id", id)
+    .maybeSingle();
+  if (msg?.image_path) await supabase.storage.from("images").remove([msg.image_path]);
   const { error } = await supabase.from("messages").delete().eq("id", id);
   if (error) return { error: error.message };
   return { ok: true };

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requireVerified } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase/server";
 import { Avatar, UserTags } from "@/components/Tags";
-import type { Announcement, Profile, Subject } from "@/lib/types";
+import type { Announcement, Subject } from "@/lib/types";
+import { imageUrl } from "@/lib/constants";
 
 export default async function HomePage() {
   const { profile } = await requireVerified();
@@ -57,6 +58,17 @@ export default async function HomePage() {
                   <h3 className="font-semibold">{a.title}</h3>
                 </div>
                 <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-muted">{a.body}</p>
+                {a.image_path && (
+                  <a href={imageUrl(a.image_path)} target="_blank" rel="noreferrer" className="mt-2 block w-fit">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imageUrl(a.image_path)}
+                      alt="Announcement image"
+                      loading="lazy"
+                      className="max-h-56 max-w-full rounded-lg border object-cover"
+                    />
+                  </a>
+                )}
                 <div className="mt-3 flex items-center gap-2 text-xs text-muted">
                   <Avatar name={a.author?.username ?? "?"} />
                   <span className="font-medium text-text">{a.author?.username}</span>

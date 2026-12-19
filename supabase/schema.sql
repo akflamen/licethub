@@ -51,6 +51,7 @@ create table if not exists public.announcements (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   body text not null,
+  image_path text,
   author_id uuid not null references public.profiles(id) on delete cascade,
   pinned boolean not null default false,
   created_at timestamptz not null default now()
@@ -60,8 +61,10 @@ create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
   room text not null default 'normal' check (room in ('normal','promotion','achievement')),
   user_id uuid not null references public.profiles(id) on delete cascade,
-  body text not null check (char_length(body) between 1 and 2000),
-  created_at timestamptz not null default now()
+  body text not null default '',
+  image_path text,
+  created_at timestamptz not null default now(),
+  constraint messages_body_check check (char_length(body) <= 2000 and (char_length(body) >= 1 or image_path is not null))
 );
 
 create table if not exists public.reports (
@@ -80,8 +83,19 @@ create table if not exists public.username_changes (
   changed_at timestamptz not null default now()
 );
 
+create table if not exists public.reactions (
+  id uuid primary key default gen_random_uuid(),
+  target_type text not null check (target_type in ('message','announcement')),
+  target_id uuid not null,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  emoji text not null check (char_length(emoji) between 1 and 16),
+  created_at timestamptz not null default now(),
+  unique (target_type, target_id, user_id, emoji)
+);
+
 create index if not exists messages_room_created_idx on public.messages (room, created_at);
 create index if not exists username_changes_user_idx on public.username_changes (user_id, changed_at desc);
+create index if not exists reactions_target_idx on public.reactions (target_type, target_id);
 create index if not exists materials_subject_idx on public.materials (subject_id, category, status);
 create index if not exists reports_status_idx on public.reports (status);
 
@@ -202,6 +216,7 @@ alter table public.announcements enable row level security;
 alter table public.messages enable row level security;
 alter table public.reports enable row level security;
 alter table public.username_changes enable row level security;
+alter table public.reactions enable row level security;
 
 -- profiles
 drop policy if exists "profiles_select" on public.profiles;
@@ -310,6 +325,19 @@ drop policy if exists "username_changes_select" on public.username_changes;
 create policy "username_changes_select" on public.username_changes for select to authenticated
   using (user_id = auth.uid() or public.is_admin());
 
+-- reactions
+drop policy if exists "reactions_select" on public.reactions;
+create policy "reactions_select" on public.reactions for select to authenticated
+  using (public.is_verified());
+
+drop policy if exists "reactions_insert" on public.reactions;
+create policy "reactions_insert" on public.reactions for insert to authenticated
+  with check (user_id = auth.uid() and public.is_verified());
+
+drop policy if exists "reactions_delete" on public.reactions;
+create policy "reactions_delete" on public.reactions for delete to authenticated
+  using ((user_id = auth.uid() and public.is_verified()) or public.is_staff());
+
 -- ============ STORAGE ============
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -330,11 +358,46 @@ drop policy if exists "materials_storage_delete" on storage.objects;
 create policy "materials_storage_delete" on storage.objects for delete to authenticated
   using (bucket_id = 'materials' and public.is_staff());
 
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('images', 'images', true, 5242880, array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update set
+  public = true,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "images_storage_insert" on storage.objects;
+create policy "images_storage_insert" on storage.objects for insert to authenticated
+  with check (bucket_id = 'images' and public.is_verified() and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "images_storage_delete" on storage.objects;
+create policy "images_storage_delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'images' and (public.is_staff() or (storage.foldername(name))[1] = auth.uid()::text));
+
+-- reactions are cleaned up when the message or announcement is deleted
+create or replace function public.delete_reactions_for_target() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.reactions where target_id = old.id;
+  return old;
+end;
+$$;
+
+drop trigger if exists cleanup_message_reactions on public.messages;
+create trigger cleanup_message_reactions
+  after delete on public.messages
+  for each row execute function public.delete_reactions_for_target();
+
+drop trigger if exists cleanup_announcement_reactions on public.announcements;
+create trigger cleanup_announcement_reactions
+  after delete on public.announcements
+  for each row execute function public.delete_reactions_for_target();
+
 -- ============ REALTIME ============
 
 do $$
 begin
   alter publication supabase_realtime add table public.messages;
+  alter publication supabase_realtime add table public.reactions;
 exception when duplicate_object then
   null;
 end $$;

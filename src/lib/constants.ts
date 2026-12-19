@@ -17,6 +17,14 @@ export const CATEGORIES: { value: Category; label: string }[] = [
   { value: "other", label: "Other" },
 ];
 
+export const REACTIONS = ["👍", "❤️", "😂", "🔥", "👏", "😮"];
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+export function imageUrl(path: string | null | undefined) {
+  if (!path) return "";
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/images/${path}`;
+}
+
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB
 export const STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB free tier
 

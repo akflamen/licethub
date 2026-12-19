@@ -49,6 +49,7 @@ export type Announcement = {
   body: string;
   author_id: string;
   pinned: boolean;
+  image_path: string | null;
   created_at: string;
   author?: Pick<Profile, "username" | "branch" | "batch" | "role"> | null;
 };
@@ -60,8 +61,18 @@ export type Message = {
   room: Room;
   user_id: string;
   body: string;
+  image_path: string | null;
   created_at: string;
   author?: Pick<Profile, "username" | "branch" | "batch" | "role"> | null;
+};
+
+export type Reaction = {
+  id: string;
+  target_type: "message" | "announcement";
+  target_id: string;
+  user_id: string;
+  emoji: string;
+  created_at: string;
 };
 
 export type Report = {

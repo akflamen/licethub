@@ -1,6 +1,6 @@
 import { requireVerified } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase/server";
-import type { Message } from "@/lib/types";
+import type { Message, Reaction } from "@/lib/types";
 import ChatRoom from "@/components/ChatRoom";
 
 export default async function ChatPage() {
@@ -15,6 +15,17 @@ export default async function ChatPage() {
     .limit(100);
   const messages = ((data ?? []) as Message[]).reverse();
 
+  const ids = messages.map((m) => m.id);
+  let reactions: Reaction[] = [];
+  if (ids.length) {
+    const { data: rdata } = await supabase
+      .from("reactions")
+      .select("*")
+      .eq("target_type", "message")
+      .in("target_id", ids);
+    reactions = (rdata ?? []) as Reaction[];
+  }
+
   return (
     <div className="mx-auto flex h-[calc(100dvh-9rem)] max-w-4xl flex-col md:h-[calc(100dvh-5.5rem)]">
       <h1 className="shrink-0 text-2xl font-bold tracking-tight">Chat</h1>
@@ -23,6 +34,7 @@ export default async function ChatPage() {
           key="normal"
           room="normal"
           initialMessages={messages}
+          initialReactions={reactions}
           me={{
             id: user.id,
             username: profile.username,
